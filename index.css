@@ -1,0 +1,74 @@
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+  body {
+      font-family: 'Inter', sans-serif;
+      background-color: #fdfbf7;
+      /* Warm neutral background */
+      color: #1f2937;
+  }
+
+  pre,
+  code {
+      font-family: 'Fira Code', monospace;
+  }
+
+  /* Custom scrollbar for code blocks */
+  .code-scroll::-webkit-scrollbar {
+      height: 8px;
+  }
+
+  .code-scroll::-webkit-scrollbar-track {
+      background: #f1f1f1;
+  }
+
+  .code-scroll::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 4px;
+  }
+
+  /* Chart Container Styling (Mandatory) */
+  .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      /* max-w-xl equivalent */
+      margin-left: auto;
+      margin-right: auto;
+      height: 350px;
+      /* Base height */
+      max-height: 400px;
+  }
+
+  @media (min-width: 768px) {
+      .chart-container {
+          height: 400px;
+      }
+  }
+
+  .nav-item.active {
+      border-bottom: 2px solid #ea580c;
+      /* Orange-600 */
+      color: #ea580c;
+      font-weight: 600;
+  }
+
+  .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+      from {
+          opacity: 0;
+          transform: translateY(10px);
+      }
+
+      to {
+          opacity: 1;
+          transform: translateY(0);
+      }
+  }
+
+  /* Simulation Item Styles */
+  .array-box {
+      transition: all 0.3s ease;
+  }

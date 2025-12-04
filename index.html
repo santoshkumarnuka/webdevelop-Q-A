@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevJourney: Interactive Learning Log</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfbf7;
+            /* Warm neutral background */
+            color: #1f2937;
+        }
+
+        pre,
+        code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Custom scrollbar for code blocks */
+        .code-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .code-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 4px;
+        }
+
+        /* Chart Container Styling (Mandatory) */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            /* max-w-xl equivalent */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            /* Base height */
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        .nav-item.active {
+            border-bottom: 2px solid #ea580c;
+            /* Orange-600 */
+            color: #ea580c;
+            font-weight: 600;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        .array-box {
+            transition: all 0.3s ease;
+        }
+    </style>
+
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📓</span>
+                    <h1 class="text-xl font-bold text-stone-800 tracking-tight">DevJourney <span
+                            class="text-stone-400 font-light">| Interactive Log</span></h1>
+                </div>
+                <div class="hidden md:flex space-x-1">
+                    <button class="text-sm font-medium px-3 py-2 text-stone-500 hover:text-stone-900"
+                        onclick="window.scrollTo(0,0)">v1.0.4</button>
+                </div>
+            </div>
+            <!-- Navigation Tabs -->
+            <nav class="flex -mb-px space-x-6 overflow-x-auto no-scrollbar" aria-label="Tabs">
+                <button onclick="switchTab('overview')" id="tab-overview"
+                    class="nav-item active whitespace-nowrap py-4 px-1 border-b-2 border-transparent font-medium text-sm transition-colors">
+                    📊 Overview
+                </button>
+                <button onclick="switchTab('arrays')" id="tab-arrays"
+                    class="nav-item whitespace-nowrap py-4 px-1 border-b-2 border-transparent font-medium text-sm text-stone-500 hover:text-stone-700 transition-colors">
+                    Day 1: JS Arrays
+                </button>
+                <button onclick="switchTab('async')" id="tab-async"
+                    class="nav-item whitespace-nowrap py-4 px-1 border-b-2 border-transparent font-medium text-sm text-stone-500 hover:text-stone-700 transition-colors">
+                    Day 4: Async Flow
+                </button>
+                <button onclick="switchTab('css')" id="tab-css"
+                    class="nav-item whitespace-nowrap py-4 px-1 border-b-2 border-transparent font-medium text-sm text-stone-500 hover:text-stone-700 transition-colors">
+                    Day 7: CSS Magic
+                </button>
+                <button onclick="switchTab('events')" id="tab-events"
+                    class="nav-item whitespace-nowrap py-4 px-1 border-b-2 border-transparent font-medium text-sm text-stone-500 hover:text-stone-700 transition-colors">
+                    Day 10: Delegation
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="fade-in space-y-8">
+            <div class="max-w-3xl mx-auto text-center space-y-4">
+                <h2 class="text-3xl font-bold text-stone-900">10 Days of Code: A Retrospective</h2>
+                <p class="text-stone-600 text-lg leading-relaxed">
+                    Welcome to the interactive consolidation of my recent learning sprint. This dashboard visualizes the
+                    concepts from my daily dev journal, transforming static social media posts into explorable coding
+                    experiments. From the nuances of <span
+                        class="font-mono text-orange-600 bg-orange-50 px-1 rounded">Array Methods</span> to the
+                    architectural shifts of <span
+                        class="font-mono text-green-600 bg-green-50 px-1 rounded">Async/Await</span>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mt-12">
+                <!-- Chart Section -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                    <h3 class="text-lg font-semibold mb-4 text-stone-800">Concept Analysis: Complexity vs. Utility</h3>
+                    <p class="text-sm text-stone-500 mb-6">Comparing the four key topics based on my learning
+                        experience. Higher values indicate higher impact/difficulty.</p>
+
+                    <div class="chart-container">
+                        <canvas id="learningChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Text Summary Section -->
+                <div class="space-y-6">
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                        <h4 class="font-bold text-blue-900">Day 1: Functional Transformation</h4>
+                        <p class="text-blue-800 text-sm mt-1">Moved from imperative loops to declarative <span
+                                class="font-mono">map()</span> calls. Cleaner code, predictable outputs.</p>
+                    </div>
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg">
+                        <h4 class="font-bold text-green-900">Day 4: Synchronous Thinking</h4>
+                        <p class="text-green-800 text-sm mt-1">Escaped callback hell. <span
+                                class="font-mono">Async/Await</span> brings readability to asynchronous operations.</p>
+                    </div>
+                    <div class="bg-purple-50 border-l-4 border-purple-500 p-4 rounded-r-lg">
+                        <h4 class="font-bold text-purple-900">Day 7: Visual Polish</h4>
+                        <p class="text-purple-800 text-sm mt-1">Learned that <span class="font-mono">box-shadow</span>
+                            is the key to depth. Layering shadows creates realism.</p>
+                    </div>
+                    <div class="bg-orange-50 border-l-4 border-orange-500 p-4 rounded-r-lg">
+                        <h4 class="font-bold text-orange-900">Day 10: Efficient Events</h4>
+                        <p class="text-orange-800 text-sm mt-1">Solved dynamic DOM issues using <span
+                                class="font-mono">Event Delegation</span>. One listener to rule them all.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: DAY 1 (JS ARRAYS) -->
+        <section id="view-arrays" class="hidden fade-in space-y-8">
+            <div class="bg-white border-b border-stone-200 pb-6 mb-6">
+                <span
+                    class="inline-block px-3 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full mb-2">#JavaScript
+                    #ArrayMethods</span>
+                <h2 class="text-2xl font-bold text-stone-900">Day 1: The Battle of Array Methods</h2>
+                <p class="mt-2 text-stone-600 max-w-3xl">
+                    "Struggling with array methods? Here's how <code>map()</code> vs <code>forEach()</code> changed my
+                    code." This section interactively demonstrates the core difference: <code>forEach</code> is for side
+                    effects (actions), while <code>map</code> is for transformation (creating data).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Interactive Playground -->
+                <div class="bg-stone-50 p-6 rounded-xl border border-stone-200">
+                    <h3 class="font-semibold text-lg mb-4">Interactive Playground</h3>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-stone-700 mb-2">Input Array (Numbers)</label>
+                        <div class="flex gap-2" id="array-input-container">
+                            <div
+                                class="w-12 h-12 flex items-center justify-center bg-white border border-stone-300 rounded shadow-sm font-mono font-bold text-lg">
+                                1</div>
+                            <div
+                                class="w-12 h-12 flex items-center justify-center bg-white border border-stone-300 rounded shadow-sm font-mono font-bold text-lg">
+                                2</div>
+                            <div
+                                class="w-12 h-12 flex items-center justify-center bg-white border border-stone-300 rounded shadow-sm font-mono font-bold text-lg">
+                                3</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <button onclick="runForEach()"
+                            class="w-full py-2 px-4 bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold rounded transition-colors text-sm">
+                            Run .forEach(x * 2)
+                        </button>
+                        <button onclick="runMap()"
+                            class="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded transition-colors text-sm">
+                            Run .map(x * 2)
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Console Output
+                                (Side Effects)</p>
+                            <div id="console-output"
+                                class="bg-stone-900 text-green-400 p-3 rounded font-mono text-sm min-h-[60px]">
+                                // Waiting for forEach...
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-stone-500 uppercase tracking-wider mb-1">Return Value
+                                (Transformation)</p>
+                            <div id="return-output"
+                                class="bg-white border border-stone-300 p-3 rounded font-mono text-sm min-h-[60px] flex items-center gap-2 text-stone-400">
+                                // Waiting for map...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Comparison -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+                        <h3 class="font-semibold text-stone-800 mb-2 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-stone-400"></span> forEach()
+                        </h3>
+                        <p class="text-sm text-stone-600 mb-3">Returns <code class="bg-stone-100 px-1">undefined</code>.
+                            Used for logging, saving to DB, or changing external state.</p>
+                        <pre
+                            class="bg-stone-50 p-4 rounded text-sm overflow-x-auto code-scroll border border-stone-100"><code>const numbers = [1, 2, 3];
+
+// Logs: 2, 4, 6
+numbers.forEach(num => 
+  console.log(num * 2)
+);</code></pre>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-blue-500">
+                        <h3 class="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-blue-500"></span> map()
+                        </h3>
+                        <p class="text-sm text-stone-600 mb-3">Returns <code class="bg-stone-100 px-1">new Array</code>.
+                            Used when you want to transform data into a new shape.</p>
+                        <pre
+                            class="bg-stone-50 p-4 rounded text-sm overflow-x-auto code-scroll border border-stone-100"><code>const numbers = [1, 2, 3];
+
+// Returns: [2, 4, 6]
+const doubled = numbers.map(num => 
+  num * 2
+);</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: DAY 4 (ASYNC) -->
+        <section id="view-async" class="hidden fade-in space-y-8">
+            <div class="bg-white border-b border-stone-200 pb-6 mb-6">
+                <span
+                    class="inline-block px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full mb-2">#AsyncAwait
+                    #Frontend</span>
+                <h2 class="text-2xl font-bold text-stone-900">Day 4: Escaping Callback Hell</h2>
+                <p class="mt-2 text-stone-600 max-w-3xl">
+                    "Finally nailed async/await after callbacks confused me for days." This visualization compares the
+                    confusing nested structure of the "Old Way" with the clean, readable steps of the "New Way."
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Callback Visualizer -->
+                <div class="relative group">
+                    <div
+                        class="absolute inset-0 bg-red-50 rounded-xl transform rotate-1 transition-transform group-hover:rotate-2">
+                    </div>
+                    <div class="relative bg-white p-6 rounded-xl border border-red-100 shadow-sm">
+                        <h3 class="text-lg font-bold text-red-800 mb-4">Old Way: Nested Callbacks</h3>
+                        <div class="space-y-2 font-mono text-xs md:text-sm">
+                            <div class="bg-stone-100 p-2 rounded border border-stone-200">
+                                getData(id, (data) => {
+                                <div class="ml-4 mt-2 bg-red-100 p-2 rounded border border-red-200">
+                                    processData(data, (proc) => {
+                                    <div class="ml-4 mt-2 bg-red-200 p-2 rounded border border-red-300">
+                                        saveData(proc, (res) => {
+                                        <div class="ml-4 mt-2 text-red-900 font-bold animate-pulse">// 😴 Nested Hell
+                                        </div>
+                                        });
+                                    </div>
+                                    });
+                                </div>
+                                });
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Async/Await Visualizer -->
+                <div class="relative group">
+                    <div
+                        class="absolute inset-0 bg-green-50 rounded-xl transform -rotate-1 transition-transform group-hover:-rotate-2">
+                    </div>
+                    <div class="relative bg-white p-6 rounded-xl border border-green-100 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-green-800">New Way: Async / Await</h3>
+                            <button onclick="runAsyncDemo()" id="async-btn"
+                                class="text-xs bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded transition-colors">▶
+                                Simulate Flow</button>
+                        </div>
+
+                        <div class="space-y-3 font-mono text-sm relative">
+                            <!-- Step 1 -->
+                            <div id="step-1"
+                                class="flex items-center gap-3 p-3 rounded border border-transparent transition-all duration-300 opacity-50">
+                                <div class="w-6 h-6 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold"
+                                    id="step-1-icon">1</div>
+                                <div class="flex-1">const data = await getData(id);</div>
+                                <span class="text-xs text-stone-400" id="step-1-status">Waiting</span>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div id="step-2"
+                                class="flex items-center gap-3 p-3 rounded border border-transparent transition-all duration-300 opacity-50">
+                                <div class="w-6 h-6 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold"
+                                    id="step-2-icon">2</div>
+                                <div class="flex-1">const proc = await process(data);</div>
+                                <span class="text-xs text-stone-400" id="step-2-status">Waiting</span>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div id="step-3"
+                                class="flex items-center gap-3 p-3 rounded border border-transparent transition-all duration-300 opacity-50">
+                                <div class="w-6 h-6 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold"
+                                    id="step-3-icon">3</div>
+                                <div class="flex-1">const res = await save(proc);</div>
+                                <span class="text-xs text-stone-400" id="step-3-status">Waiting</span>
+                            </div>
+                        </div>
+
+                        <div id="async-result" class="mt-4 text-center text-green-700 font-medium text-sm h-6"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: DAY 7 (CSS) -->
+        <section id="view-css" class="hidden fade-in space-y-8">
+            <div class="bg-white border-b border-stone-200 pb-6 mb-6">
+                <span
+                    class="inline-block px-3 py-1 bg-purple-100 text-purple-800 text-xs font-semibold rounded-full mb-2">#CSS
+                    #WebDesign</span>
+                <h2 class="text-2xl font-bold text-stone-900">Day 7: Box-Shadow Magic</h2>
+                <p class="mt-2 text-stone-600 max-w-3xl">
+                    "From flat buttons to 3D cards in 1 line." Manipulate the sliders below to understand how the 5
+                    values of `box-shadow` interact to create depth.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Controls -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-5">
+                    <h3 class="font-bold text-stone-800 border-b pb-2">Shadow Generator</h3>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1 font-medium text-stone-500">
+                            <span>Offset X</span>
+                            <span id="val-x">0px</span>
+                        </div>
+                        <input type="range" min="-50" max="50" value="0"
+                            class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            oninput="updateShadow('x', this.value)">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1 font-medium text-stone-500">
+                            <span>Offset Y</span>
+                            <span id="val-y">10px</span>
+                        </div>
+                        <input type="range" min="-50" max="50" value="10"
+                            class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            oninput="updateShadow('y', this.value)">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1 font-medium text-stone-500">
+                            <span>Blur Radius</span>
+                            <span id="val-blur">20px</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="20"
+                            class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            oninput="updateShadow('blur', this.value)">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1 font-medium text-stone-500">
+                            <span>Spread Radius</span>
+                            <span id="val-spread">0px</span>
+                        </div>
+                        <input type="range" min="-20" max="50" value="0"
+                            class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            oninput="updateShadow('spread', this.value)">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1 font-medium text-stone-500">
+                            <span>Opacity</span>
+                            <span id="val-opacity">0.19</span>
+                        </div>
+                        <input type="range" min="0" max="1" step="0.01" value="0.19"
+                            class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                            oninput="updateShadow('opacity', this.value)">
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div class="lg:col-span-8 bg-stone-100 rounded-xl flex items-center justify-center p-12 border-inner">
+                    <div id="preview-card"
+                        class="bg-white w-64 h-80 rounded-2xl flex flex-col items-center justify-center transition-shadow duration-200 ease-out border border-stone-100">
+                        <div
+                            class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center text-2xl mb-4">
+                            🎨</div>
+                        <h4 class="font-bold text-stone-800">3D Card</h4>
+                        <p class="text-xs text-stone-500 mt-2 px-8 text-center">Adjust sliders to lift me off the page.
+                        </p>
+                        <button
+                            class="mt-6 px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded shadow-lg hover:bg-purple-700 transition-colors">Action</button>
+                    </div>
+                </div>
+
+                <!-- Code Snippet -->
+                <div class="lg:col-span-12 bg-stone-900 p-6 rounded-xl font-mono text-sm text-stone-300">
+                    <p class="text-stone-500 mb-2">// Copy this to your CSS file</p>
+                    <div class="flex justify-between items-center">
+                        <code id="css-code">box-shadow: 0px 10px 20px 0px rgba(0, 0, 0, 0.19);</code>
+                        <button onclick="copyCSS()"
+                            class="text-xs border border-stone-700 hover:bg-stone-800 px-2 py-1 rounded text-stone-400">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW: DAY 10 (EVENTS) -->
+        <section id="view-events" class="hidden fade-in space-y-8">
+            <div class="bg-white border-b border-stone-200 pb-6 mb-6">
+                <span
+                    class="inline-block px-3 py-1 bg-orange-100 text-orange-800 text-xs font-semibold rounded-full mb-2">#HTMLCSSJS
+                    #EventDelegation</span>
+                <h2 class="text-2xl font-bold text-stone-900">Day 10: Event Delegation Fix</h2>
+                <p class="mt-2 text-stone-600 max-w-3xl">
+                    "Built a responsive navbar... Challenge: Mobile menu bug. Fix: Event Delegation." Interact with the
+                    menu below. Notice how the 'Fixed' version handles clicks efficiently from the parent, simplifying
+                    state management.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Simulation -->
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-stone-800">Mobile Menu Simulator</h3>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-stone-500">Mode:</span>
+                            <select id="delegation-mode"
+                                class="border border-stone-300 rounded px-2 py-1 text-stone-700 text-xs font-semibold bg-stone-50"
+                                onchange="resetEventLog()">
+                                <option value="buggy">🚫 Buggy (Individual Listeners)</option>
+                                <option value="fixed" selected>✅ Fixed (Event Delegation)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Mock Phone UI -->
+                    <div
+                        class="border-8 border-stone-800 rounded-[2rem] p-4 bg-stone-100 max-w-xs mx-auto h-96 relative overflow-hidden">
+                        <!-- Navbar -->
+                        <div
+                            class="flex justify-between items-center bg-white p-3 rounded-lg shadow-sm mb-4 relative z-20">
+                            <span class="font-bold text-stone-800">Logo</span>
+                            <button id="menu-toggle-btn"
+                                class="w-8 h-8 flex items-center justify-center bg-stone-100 rounded text-stone-600 transition-colors">
+                                <!-- Hamburger / Close Icon logic handled in JS -->
+                                <span id="menu-icon">☰</span>
+                            </button>
+                        </div>
+
+                        <!-- Dropdown Menu -->
+                        <div id="mobile-menu"
+                            class="absolute top-20 left-4 right-4 bg-white rounded-lg shadow-xl p-2 transform scale-95 opacity-0 pointer-events-none transition-all duration-200 z-10 origin-top-right">
+                            <ul id="menu-list" class="space-y-1">
+                                <li><a href="#"
+                                        class="menu-link block px-4 py-2 hover:bg-orange-50 text-stone-600 rounded">Home</a>
+                                </li>
+                                <li><a href="#"
+                                        class="menu-link block px-4 py-2 hover:bg-orange-50 text-stone-600 rounded">About</a>
+                                </li>
+                                <li><a href="#"
+                                        class="menu-link block px-4 py-2 hover:bg-orange-50 text-stone-600 rounded">Projects</a>
+                                </li>
+                                <li><a href="#"
+                                        class="menu-link block px-4 py-2 hover:bg-orange-50 text-stone-600 rounded">Contact</a>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-8 text-center text-stone-400 text-xs px-4">
+                            Click the menu icon to open, then click a link. Watch the log.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logs -->
+                <div class="flex flex-col h-full">
+                    <div class="bg-stone-900 rounded-t-xl p-3 flex justify-between items-center">
+                        <span class="text-stone-400 text-xs font-mono">Event Monitor</span>
+                        <button onclick="resetEventLog()"
+                            class="text-xs text-stone-500 hover:text-stone-300">Clear</button>
+                    </div>
+                    <div id="event-log"
+                        class="flex-1 bg-stone-950 p-4 font-mono text-xs text-green-400 overflow-y-auto h-64 md:h-auto border-b-2 border-l-2 border-r-2 border-stone-900 rounded-b-xl space-y-2">
+                        <div class="text-stone-600 italic">// Interact with the menu to see events...</div>
+                    </div>
+
+                    <div class="mt-4 bg-orange-50 p-4 rounded-lg border border-orange-100 text-sm text-orange-900">
+                        <p class="font-bold mb-1">Why Delegation?</p>
+                        <p>Instead of 4 listeners (one per link), we attach <strong>1 listener</strong> to the parent
+                            <code>&lt;ul&gt;</code>. It catches events from all children via bubbling, improving
+                            performance and memory usage.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-stone-200 mt-auto py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center text-stone-400 text-sm">
+            <p>&copy; 2025 DevJourney Log. Built for interactive learning.</p>
+        </div>
+    </footer>
+
+    <script>
+        // State
+        let currentTab = 'overview';
+        const views = ['overview', 'arrays', 'async', 'css', 'events'];
+
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            // Update Tab UI
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('active', 'text-orange-600', 'border-orange-600');
+                btn.classList.add('text-stone-500', 'border-transparent');
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-stone-500', 'border-transparent');
+
+            // Update View Visibility
+            views.forEach(view => {
+                const el = document.getElementById(`view-${view}`);
+                if (view === tabId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+            currentTab = tabId;
+        }
+
+        // --- View 1: Overview Chart ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('learningChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Readability', 'Performance', 'Concept Difficulty', 'Setup Effort', 'Utility'],
+                    datasets: [{
+                        label: 'Day 1: Array Methods',
+                        data: [90, 80, 20, 10, 95],
+                        borderColor: 'rgba(59, 130, 246, 0.8)', // Blue
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Day 4: Async/Await',
+                        data: [95, 70, 60, 30, 100],
+                        borderColor: 'rgba(34, 197, 94, 0.8)', // Green
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Day 7: CSS Shadows',
+                        data: [85, 90, 40, 50, 80],
+                        borderColor: 'rgba(168, 85, 247, 0.8)', // Purple
+                        backgroundColor: 'rgba(168, 85, 247, 0.2)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Day 10: Event Delegation',
+                        data: [70, 95, 50, 40, 90],
+                        borderColor: 'rgba(249, 115, 22, 0.8)', // Orange
+                        backgroundColor: 'rgba(249, 115, 22, 0.2)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e5e7eb' },
+                            grid: { color: '#e5e7eb' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Inter', sans-serif" },
+                                color: '#4b5563'
+                            },
+                            ticks: { display: false, max: 100 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize Shadows
+            updateShadowCode();
+
+            // Initialize Event Listeners for Delegation Demo
+            setupEventDemo();
+        });
+
+        // --- View 2: Array Logic ---
+        function runForEach() {
+            const consoleBox = document.getElementById('console-output');
+            const arrayItems = document.getElementById('array-input-container').children;
+
+            consoleBox.innerHTML = ''; // Clear
+            let outputHTML = '';
+
+            // Animate source items
+            Array.from(arrayItems).forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('bg-stone-200', 'scale-110');
+                    const val = parseInt(item.innerText);
+                    const result = val * 2;
+                    outputHTML += `<div>> ${val} * 2 = ${result}</div>`;
+                    consoleBox.innerHTML = outputHTML;
+
+                    setTimeout(() => item.classList.remove('bg-stone-200', 'scale-110'), 300);
+                }, index * 500);
+            });
+
+            setTimeout(() => {
+                consoleBox.innerHTML += `<div class="text-stone-500 mt-2">// Returns: undefined</div>`;
+            }, 1600);
+        }
+
+        function runMap() {
+            const returnBox = document.getElementById('return-output');
+            const arrayItems = document.getElementById('array-input-container').children;
+
+            returnBox.innerHTML = '<span class="text-stone-600">[</span>'; // Reset
+            returnBox.classList.remove('text-stone-400');
+            returnBox.classList.add('text-blue-600', 'font-bold');
+
+            Array.from(arrayItems).forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('bg-blue-100', 'border-blue-300', 'scale-110');
+                    const val = parseInt(item.innerText);
+                    const result = val * 2;
+
+                    // Add new DOM element to return box
+                    const newEl = document.createElement('div');
+                    newEl.className = 'w-8 h-8 flex items-center justify-center bg-blue-100 border border-blue-200 rounded text-sm fade-in';
+                    newEl.innerText = result;
+                    returnBox.appendChild(newEl);
+
+                    setTimeout(() => item.classList.remove('bg-blue-100', 'border-blue-300', 'scale-110'), 300);
+                }, index * 500);
+            });
+
+            setTimeout(() => {
+                const closeBracket = document.createElement('span');
+                closeBracket.className = 'text-stone-600 ml-2';
+                closeBracket.innerText = ']';
+                returnBox.appendChild(closeBracket);
+            }, 1600);
+        }
+
+        // --- View 3: Async Logic ---
+        function runAsyncDemo() {
+            const steps = [1, 2, 3];
+            const resultBox = document.getElementById('async-result');
+            const btn = document.getElementById('async-btn');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            resultBox.innerText = '';
+
+            steps.forEach((step, index) => {
+                const el = document.getElementById(`step-${step}`);
+                const status = document.getElementById(`step-${step}-status`);
+                const icon = document.getElementById(`step-${step}-icon`);
+
+                // Reset styling
+                el.classList.remove('opacity-50', 'bg-green-50', 'border-green-200');
+                el.classList.add('opacity-50');
+                status.innerText = 'Waiting';
+                status.className = 'text-xs text-stone-400';
+                icon.className = 'w-6 h-6 rounded-full bg-stone-200 flex items-center justify-center text-xs font-bold';
+            });
+
+            // Execute Flow
+            let delay = 0;
+            steps.forEach(step => {
+                setTimeout(() => {
+                    const el = document.getElementById(`step-${step}`);
+                    const status = document.getElementById(`step-${step}-status`);
+                    const icon = document.getElementById(`step-${step}-icon`);
+
+                    // Active State
+                    el.classList.remove('opacity-50');
+                    el.classList.add('bg-green-50', 'border-green-200');
+                    status.innerText = 'Processing...';
+                    status.className = 'text-xs text-green-600 animate-pulse';
+                    icon.className = 'w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-bold';
+
+                    // Complete State (Simulated after short delay inside step)
+                    setTimeout(() => {
+                        status.innerText = 'Done';
+                        status.className = 'text-xs text-green-700 font-bold';
+                        icon.innerHTML = '✓';
+                    }, 800);
+
+                }, delay);
+                delay += 1000;
+            });
+
+            setTimeout(() => {
+                resultBox.innerText = "🎉 All operations completed sequentially!";
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }, 3200);
+        }
+
+        // --- View 4: CSS Shadow Logic ---
+        let shadowState = { x: 0, y: 10, blur: 20, spread: 0, opacity: 0.19 };
+
+        function updateShadow(key, value) {
+            shadowState[key] = value;
+            document.getElementById(`val-${key}`).innerText = key === 'opacity' ? value : `${value}px`;
+
+            // Render
+            const shadowString = `${shadowState.x}px ${shadowState.y}px ${shadowState.blur}px ${shadowState.spread}px rgba(0, 0, 0, ${shadowState.opacity})`;
+            document.getElementById('preview-card').style.boxShadow = shadowString;
+
+            // Additional nice-to-have: Add a second ambient shadow for realism like in the post
+            // For simplicity of the slider demo, we stick to one dynamic shadow + fixed ambient if desired, 
+            // but the demo code focuses on generating the string dynamically.
+
+            updateShadowCode();
+        }
+
+        function updateShadowCode() {
+            const codeEl = document.getElementById('css-code');
+            codeEl.innerText = `box-shadow: ${shadowState.x}px ${shadowState.y}px ${shadowState.blur}px ${shadowState.spread}px rgba(0, 0, 0, ${shadowState.opacity});`;
+        }
+
+        function copyCSS() {
+            const text = document.getElementById('css-code').innerText;
+            navigator.clipboard.writeText(text);
+            alert('CSS copied to clipboard!');
+        }
+
+        // --- View 5: Event Delegation Logic ---
+        let menuOpen = false;
+
+        function setupEventDemo() {
+            const menuBtn = document.getElementById('menu-toggle-btn');
+            const menuList = document.getElementById('menu-list');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // 1. Toggle Button Listener (Always exists)
+            menuBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent immediate bubbling to body
+                toggleMenu();
+                logEvent('Button Clicked', 'Toggling Menu State');
+            });
+
+            // 2. Setup based on Mode
+            setupModeListeners();
+        }
+
+        function toggleMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            menuOpen = !menuOpen;
+
+            if (menuOpen) {
+                mobileMenu.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+                mobileMenu.classList.add('opacity-100', 'pointer-events-auto', 'scale-100');
+                icon.innerText = '✕';
+            } else {
+                mobileMenu.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+                mobileMenu.classList.remove('opacity-100', 'pointer-events-auto', 'scale-100');
+                icon.innerText = '☰';
+            }
+        }
+
+        function setupModeListeners() {
+            const mode = document.getElementById('delegation-mode').value;
+            const menuList = document.getElementById('menu-list');
+            const links = document.querySelectorAll('.menu-link');
+
+            // Remove old listeners (naive removal by cloning node - simple for demo)
+            const newMenuList = menuList.cloneNode(true);
+            menuList.parentNode.replaceChild(newMenuList, menuList);
+
+            // Re-select after replace
+            const currentList = document.getElementById('menu-list');
+            const currentLinks = document.querySelectorAll('.menu-link');
+
+            if (mode === 'buggy') {
+                // Buggy: Individual listeners on links
+                currentLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        logEvent('Link Clicked', 'Handling navigation...');
+                        // Bug simulation: The menu closes, but we "forget" to update the parent button icon/state
+                        // visually simulating the state desync mentioned in the post.
+                        document.getElementById('mobile-menu').classList.add('opacity-0', 'pointer-events-none');
+                        menuOpen = false;
+                        logEvent('Bug Triggered', 'Menu closed, but Icon stuck as "X" (State desync)');
+                    });
+                });
+            } else {
+                // Fixed: Delegation on UL
+                currentList.addEventListener('click', (e) => {
+                    if (e.target.closest('.menu-link')) {
+                        e.preventDefault();
+                        logEvent('UL Caught Click', 'Delegation worked! Identifying target...');
+                        // Proper reset
+                        toggleMenu();
+                        logEvent('Success', 'Menu closed AND Icon reset. Consistency maintained.');
+                    }
+                });
+            }
+        }
+
+        function logEvent(type, msg) {
+            const log = document.getElementById('event-log');
+            const entry = document.createElement('div');
+            const time = new Date().toLocaleTimeString().split(' ')[0];
+
+            let color = 'text-green-400';
+            if (type.includes('Bug')) color = 'text-red-400';
+            if (type.includes('Button')) color = 'text-blue-400';
+
+            entry.className = 'border-b border-stone-800 pb-1 mb-1';
+            entry.innerHTML = `<span class="text-stone-500">[${time}]</span> <span class="${color} font-bold">${type}:</span> ${msg}`;
+            log.prepend(entry);
+        }
+
+        function resetEventLog() {
+            document.getElementById('event-log').innerHTML = '<div class="text-stone-600 italic">// Interact with the menu to see events...</div>';
+            // Reset menu state visually
+            if (menuOpen) toggleMenu();
+            setupModeListeners();
+        }
+
+    </script>
+</body>
+
+</html>
